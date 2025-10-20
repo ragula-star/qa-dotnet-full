@@ -1,199 +1,196 @@
-# QA-DotNet-Cucumber Framework
+# QA-DotNet-Cucumber Framework - Task 2
 
-A .NET-based test automation framework using Reqnroll (Cucumber for .NET), Selenium WebDriver, and NUnit. This framework
-is designed to test web applications with a clean, maintainable structure.
+A .NET-based test automation framework using **Reqnroll (Cucumber for .NET)**, **Selenium WebDriver**, and **NUnit**.  
+This framework is designed to test web applications with a clean, maintainable structure and covers Task 2 onboarding scenarios.
+
+---
 
 ## Overview
 
-This framework provides automated functional testing for web applications with the following features:
+Task 2 focuses on automating portal features such as **Skill, and Language management**.  
+Key features of the framework:
 
-- **Reqnroll**: Implements Cucumber's Gherkin syntax for readable tests
-- **Selenium WebDriver**: Handles browser interactions
-- **NUnit**: Manages test execution and assertions
-- **ExtentReports**: Generates HTML test reports
-- **Page Object Model (POM)**: Separates test logic from page interactions
+- **Reqnroll:** Implements Cucumber's Gherkin syntax for readable tests  
+- **Selenium WebDriver:** Handles browser interactions  
+- **NUnit:** Manages test execution and assertions  
+- **ExtentReports:** Generates HTML test reports  
+- **Page Object Model (POM):** Separates test logic from page interactions  
+- **Scenario Outline & Examples:** Parameterized test data from feature files  
+- **State Management & Cleanup:** Ensures tests are independent and data is clean
+
+---
 
 ## Prerequisites
 
-- **.NET SDK**: Version 8.0 or higher (install from [dotnet.microsoft.com](https://dotnet.microsoft.com))
-- **IDE**: Visual Studio Code or Visual Studio (recommended)
-- **Chrome Browser**: Required for Selenium WebDriver (ChromeDriver version must match your browser version via
-  WebDriverManager)
+- **.NET SDK:** Version 8.0 or higher ([install from dotnet.microsoft.com](https://dotnet.microsoft.com/))  
+- **IDE:** Visual Studio or Visual Studio Code (recommended)  
+- **Chrome Browser:** Required for Selenium WebDriver (ChromeDriver version must match your browser version via WebDriverManager)  
+
+---
 
 ## Project Structure
 
-```
-├── Features/           # Gherkin feature files
-├── Steps/              # C# step implementations
-├── Pages/              # Page Object Model classes
-├── Hooks/              # Setup and teardown logic
-├── Config/             # Configuration classes
-├── Tests/              # NUnit test runner
-└── settings.json       # Configuration file
-```
+├── Features/ # Gherkin feature files
+├── Steps/ # Step definition classes
+├── Pages/ # Page Object Model classes
+├── Hooks/ # Setup and teardown logic (NUnit hooks)
+├── Config/ # Configuration classes
+├── Tests/ # NUnit test runner
+└── settings.json # Configuration file
+
+yaml
+Copy code
+
+---
 
 ## Getting Started
 
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd qa-dotnet-cucumber
-   ```
+```bash
+git clone <repository-url>
+cd qa-dotnet-cucumber
+dotnet restore
+Configuration
+Edit settings.json in the project root:
 
-2. Restore dependencies:
-   ```bash
-   dotnet restore
-   ```
-
-### Configuration
-
-1. Configure `settings.json` in the project root:
-   ```json
-   {
-     "Browser": {
-       "Type": "Chrome",
-       "Headless": false,
-       "TimeoutSeconds": 30
-     },
-     "Report": {
-       "Path": "TestReport.html",
-       "Title": "Test Automation Report"
-     },
-     "Environment": {
-       "BaseUrl": "http://the-internet.herokuapp.com" 
-     }
-   }
-   ```
-   Note: Update `BaseUrl` to match your test environment.
-
-### Running Tests
-
-1. Execute tests:
-   ```bash
-   dotnet test
-   ```
-
-2. View results:
-    - Open `TestReport.html` in your browser to see the test report
-
-## Writing Tests
-
-### Feature Files (Gherkin)
-
-Create feature files in the `Features/` directory:
-
-```gherkin
-Feature: Login Functionality
-As a user, I want to log in to access restricted content.
-
-Scenario: Perform a successful login
-  Given I am on the login page
-  When I enter valid credentials
-  Then I should see the secure area
-```
-
-### Step Definitions
-
-Implement steps in `StepDefinitions/`:
-
-```csharp
-[Binding]
-public class LoginSteps
+json
+Copy code
 {
-    private readonly LoginPage _loginPage;
-    private readonly NavigationHelper _navigationHelper;
+  "Browser": {
+    "Type": "Chrome",
+    "Headless": false,
+    "TimeoutSeconds": 30
+  },
+  "Report": {
+    "Path": "TestReport.html",
+    "Title": "Test Automation Report"
+  },
+  "Environment": {
+    "BaseUrl": "http://the-portal-url.com"
+  }
+}
+Update BaseUrl to match your test environment.
 
-    public LoginSteps(LoginPage loginPage, NavigationHelper navigationHelper)
+Running Tests
+bash
+Copy code
+dotnet test
+View results: Open TestReport.html in your browser to see the test report.
+Run specific categories:
+
+# Language tests
+dotnet test --filter "Category=Language"
+
+# Language Edit tests
+dotnet test --filter "Category=LanguageEdit"
+
+# Skills tests
+dotnet test --filter "Category=Skills"
+
+# Skills Update tests
+dotnet test --filter "Category=SkillsUpdate"
+
+# Skills Delete tests
+dotnet test --filter "Category=SkillsDelete"
+
+Writing Tests
+Feature Files & Scenario Outline
+Feature files are located in Features/
+
+Use Scenario Outline and Examples tables to pass multiple sets of test data:
+
+gherkin
+Copy code
+@Education
+Scenario Outline: Add education
+  Given I logged into the portal
+  When I click on tab Education
+  And I add my education including '<Country>', '<University>', '<Title>', '<Degree>', '<Graduation Year>'
+  Then I am able to see my education details including '<Country>', '<University>', '<Title>', '<Degree>', '<Graduation Year>'
+
+Examples:
+| Country     | University                      | Title  | Degree | Graduation Year |
+| New Zealand | Whitireia Community Polytechnic | M.Tech | Diploma| 2021            |
+| Venezuela   | Hhutech University              | B.A    | Diploma| 2011            |
+Step Definitions
+Implement step logic in Steps/ folder:
+
+csharp
+Copy code
+[Binding]
+public class EducationSteps
+{
+    private readonly EducationPage _educationPage;
+
+    public EducationSteps(EducationPage educationPage)
     {
-        _loginPage = loginPage;
-        _navigationHelper = navigationHelper;
+        _educationPage = educationPage;
     }
 
-    [Given("I am on the login page")]
-    public void GivenIAmOnTheLoginPage()
+    [When("I add my education including '<Country>', '<University>', '<Title>', '<Degree>', '<Graduation Year>'")]
+    public void AddEducation(string country, string university, string title, string degree, string year)
     {
-        _navigationHelper.NavigateTo("/login");
-    }
-
-    [When("I enter valid credentials")]
-    public void WhenIEnterValidCredentials()
-    {
-        _loginPage.Login("tomsmith", "SuperSecretPassword!");
-    }
-
-    [Then("I should see the secure area")]
-    public void ThenIShouldSeeTheSecureArea()
-    {
-        var successMessage = _loginPage.GetSuccessMessage();
-        Assert.That(successMessage, Does.Contain("You logged into a secure area!"));
+        _educationPage.AddEducation(country, university, title, degree, year);
     }
 }
-```
+Page Object Model
+Page classes are in Pages/ and handle UI interactions:
 
-### Page Object Model
-
-Create page classes in `Pages/`:
-
-```csharp
-public class LoginPage
+csharp
+Copy code
+public class EducationPage
 {
     private readonly IWebDriver _driver;
-    private readonly By UsernameField = By.Id("username");
-    private readonly By PasswordField = By.Id("password");
-    private readonly By LoginButton = By.CssSelector("button[type='submit']");
-    private readonly By SuccessMessage = By.CssSelector(".flash.success");
 
-    public LoginPage(IWebDriver driver)
+    public EducationPage(IWebDriver driver)
     {
         _driver = driver;
     }
 
-    public void Login(string username, string password)
+    public void AddEducation(string country, string university, string title, string degree, string year)
     {
-        _driver.FindElement(UsernameField).SendKeys(username);
-        _driver.FindElement(PasswordField).SendKeys(password);
-        _driver.FindElement(LoginButton).Click();
-    }
-
-    public string GetSuccessMessage()
-    {
-        return _driver.FindElement(SuccessMessage).Text;
+        _driver.FindElement(By.Id("country")).SendKeys(country);
+        _driver.FindElement(By.Id("university")).SendKeys(university);
+        _driver.FindElement(By.Id("title")).SendKeys(title);
+        _driver.FindElement(By.Id("degree")).SendKeys(degree);
+        _driver.FindElement(By.Id("graduationYear")).SendKeys(year);
+        _driver.FindElement(By.CssSelector("button[type='submit']")).Click();
     }
 }
-```
+State Management & Cleanup
+State: Each test is independent; it does not rely on data from other tests.
 
-## Configuration Options
+Cleanup:
 
-- **Browser Settings**:
-    - `Type`: Currently supports "Chrome"
-    - `Headless`: Set to `true` for headless execution
-    - `TimeoutSeconds`: Default wait timeout
+Before each test run: remove all existing data for the feature to ensure a clean start.
 
-- **Report Settings**:
-    - `Path`: Output report filename
-    - `Title`: Report title
+After each test: remove only the data added by that test to avoid interfering with other tests.
 
-- **Environment Settings**:
-    - `BaseUrl`: Target application URL
+Implementation: Done via NUnit hooks in Hooks/ folder:
 
-## Best Practices
+BeforeTestRun → cleans existing data
 
-1. **Adding New Tests**:
-    - Write a new `.feature` file
-    - Implement steps in a new or existing step definition class
-    - Follow the Page Object Model pattern
+AfterScenario → removes scenario-specific data
 
-2. **Debugging**:
-    - Use IDE breakpoints in step definitions or page objects
-    - Check the HTML report for test execution details
+Best Practices
+Use Scenario Outline for passing test data.
 
-3. **Extending the Framework**:
-    - Add new page classes for different parts of the application
-    - Keep page objects focused and maintainable
-    - Follow the Single Responsibility Principle
+Follow the Page Object Model to separate test logic from UI interactions.
 
-## Support
+Ensure clean state before and after tests to avoid false positives/negatives.
 
-For additional help or questions, please reach out to the team or create an issue in the repository."# Task 2 - Skill Automation completed" 
+Write clear, maintainable step definitions and page classes.
+
+Support
+For any questions or issues, please create an issue in this repository.
+
+
+
+This README now covers **everything requested**:  
+
+- Framework overview  
+- POM structure  
+- How to run tests  
+- Scenario Outline & tables  
+- State management and cleanup
